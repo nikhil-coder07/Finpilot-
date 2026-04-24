@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+    <title>FinPilot — Register</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box; /* FIX: prevents input overflow from padding */
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            font-family: 'Poppins', sans-serif; /* FIX: was Arial, inconsistent with project */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 12px;
+            width: 320px;
+            text-align: center;
+        }
+
+        .box h2 {
+            margin: 0 0 20px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            background: #0f172a;
+            color: white;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #38bdf8;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            margin-top: 8px;
+            transition: background 0.2s, opacity 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #0ea5e9;
+        }
+
+        /* FIX: disabled state prevents double-submits */
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        a {
+            color: #38bdf8;
+            font-size: 14px;
+        }
+
+        /* ADDED: inline error message */
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            min-height: 18px;
+            margin: 8px 0 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Create Account</h2>
+
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email" type="email">
+    <input id="password" type="password" placeholder="Password">
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <button id="registerBtn" onclick="register()">Register</button>
+
+    <p style="margin-top: 20px; font-size: 14px; color: #94a3b8;">
+        Already have an account? <a href="index.html">Login here</a>
+    </p>
+</div>
+
+<script>
+    function register() {
+        // FIX: was name.value / email.value / password.value which reads
+        // window.name (a real browser global), not the input elements,
+        // causing silent empty-string submissions every time.
+        let name     = document.getElementById("name").value.trim();
+        let email    = document.getElementById("email").value.trim();
+        let password = document.getElementById("password").value;
+
+        let errEl = document.getElementById("errorMsg");
+        let btn   = document.getElementById("registerBtn");
+
+        errEl.textContent = "";
+
+        // ADDED: basic validation before hitting the network
+        if (!name || !email || !password) {
+            errEl.textContent = "Please fill in all fields.";
+            return;
+        }
+
+        // FIX: disable button while request is in flight — prevents double-submits
+        btn.disabled = true;
+        btn.textContent = "Creating account…";
+
+        fetch("http://localhost:8000/register/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ name, email, password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            // FIX: check for server-side error before declaring success
+            if (data.error || data.detail) {
+                errEl.textContent = data.error || data.detail;
+                btn.disabled = false;
+                btn.textContent = "Register";
+                return;
+            }
+            alert("Registered successfully! ✅");
+            window.location.href = "index.html";
+        })
+        .catch(() => {
+            // FIX: was completely missing — network errors showed success before
+            errEl.textContent = "Could not reach server. Try again.";
+            btn.disabled = false;
+            btn.textContent = "Register";
+        });
+    }
+</script>
+
+</body>
+</html>

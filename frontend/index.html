@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+    <title>FinPilot Login</title>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box; /* FIX: prevents input overflow from padding */
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif; /* FIX: was Arial, contradicting imported font */
+            display: flex;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .left h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(40px, 6vw, 70px); /* FIX: prevents overflow on small screens */
+            font-weight: 600;
+            margin: 0;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ADDED: tagline — left panel was empty below h1 */
+        .left p {
+            font-size: 15px;
+            font-weight: 300;
+            color: #94a3b8;
+            max-width: 320px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            width: 350px;
+            padding: 35px 30px;
+            border-radius: 15px;
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        .card h2 {
+            margin: 0 0 20px;
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 4px;
+            margin: 10px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #64748b;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-bottom-color: #38bdf8;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s, opacity 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        /* FIX: disabled state prevents double-submits */
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .link {
+            margin-top: 14px;
+            text-align: center;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+
+        .link:hover {
+            color: #38bdf8;
+        }
+
+        /* ADDED: inline error message replaces bare alert for login failures */
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="left">
+    <h1>FinPilot</h1>
+    <!-- ADDED: subtitle — was completely empty before -->
+    <p>Your AI-powered personal finance companion. Track spending, set goals, and fly smarter. 💸</p>
+</div>
+
+<div class="right">
+    <div class="card">
+
+        <!-- LOGIN -->
+        <div id="loginBox">
+            <h2>Welcome back</h2>
+            <input id="email" placeholder="Email" type="email">
+            <input id="password" type="password" placeholder="Password">
+            <div class="error-msg" id="loginError"></div>
+            <button id="loginBtn" onclick="login()">Sign In</button>
+            <div class="link" onclick="showRegister()">Don't have an account? <strong>Sign Up</strong></div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="registerBox" style="display:none;">
+            <h2>Create account</h2>
+            <input id="name" placeholder="Full Name">
+            <input id="reg_email" placeholder="Email" type="email">
+            <input id="reg_password" type="password" placeholder="Password">
+            <div class="error-msg" id="registerError"></div>
+            <button id="registerBtn" onclick="register()">Create Account</button>
+            <div class="link" onclick="showLogin()">Already have an account? <strong>Login</strong></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    // ── UI TOGGLE ──
+    function showRegister() {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("registerBox").style.display = "block";
+        document.getElementById("registerError").textContent = "";
+    }
+
+    function showLogin() {
+        document.getElementById("loginBox").style.display = "block";
+        document.getElementById("registerBox").style.display = "none";
+        document.getElementById("loginError").textContent = "";
+    }
+
+    // ── LOGIN ──
+
+function login() {
+    let email = document.getElementById("email").value.trim();
+    let password = document.getElementById("password").value;
+    let btn = document.getElementById("loginBtn");
+    let err = document.getElementById("loginError");
+
+    err.textContent = "";
+
+    if (!email || !password) {
+        err.textContent = "Enter all fields ❌";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
+
+    fetch("http://127.0.0.1:8000/login/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ email, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.token) {
+            localStorage.setItem("token", data.token);
+
+            // 🔥 FINAL FIX
+            window.location.href = "http://127.0.0.1:8000/dashboard/";
+        } else {
+            err.textContent = data.error || "Invalid login ❌";
+            btn.disabled = false;
+            btn.textContent = "Sign In";
+        }
+    })
+    .catch(() => {
+        err.textContent = "Server error ❌";
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+    });
+}
+
+
+    // ── REGISTER ──
+    function register() {
+        let name     = document.getElementById("name").value.trim();
+        let email    = document.getElementById("reg_email").value.trim();
+        let password = document.getElementById("reg_password").value;
+        let btn      = document.getElementById("registerBtn");
+        let errEl    = document.getElementById("registerError");
+
+        errEl.textContent = "";
+
+        if (!name || !email || !password) {
+            errEl.textContent = "Please fill in all fields.";
+            return;
+        }
+
+        // FIX: disable button while request is in flight
+        btn.disabled = true;
+        btn.textContent = "Creating account…";
+
+        fetch("http://127.0.0.1:8000/register/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ name, email, password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            // FIX: clear register fields before switching back to login
+            document.getElementById("name").value = "";
+            document.getElementById("reg_email").value = "";
+            document.getElementById("reg_password").value = "";
+
+            alert("Registered successfully ✅ Please log in.");
+            showLogin();
+        })
+        .catch(() => {
+            errEl.textContent = "Registration failed. Try again.";
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "Create Account";
+        });
+    }
+
+</script>
+
+</body>
+</html>

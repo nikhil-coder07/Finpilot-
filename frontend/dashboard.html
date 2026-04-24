@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<head>
+    <meta charset="UTF-8">
+    <title>FinPilot Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #0a0f1c;
+    color: #e6edf3;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 40px;
+    background: #0d1326;
+    border-bottom: 1px solid rgba(0,255,200,0.2);
+}
+
+.nav-left h2 {
+    color: #00ffd5;
+}
+
+.tag {
+    font-size: 12px;
+    color: #7aa2ff;
+}
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid #ff4d6d;
+    color: #ff4d6d;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    background: #0d1326;
+    padding: 20px;
+    border-right: 1px solid rgba(0,255,200,0.1);
+}
+
+.sidebar button {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: none;
+    background: #111936;
+    color: #00e5ff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sidebar button:hover {
+    background: #00ccff;
+    color: black;
+}
+
+.main {
+    flex: 1;
+    padding: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* TOP CARDS */
+.top-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.top-card {
+    background: #111936;
+    padding: 20px;
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Neon glow */
+.top-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 15px;
+    border: 1px solid rgba(0,255,200,0.2);
+}
+
+.top-card h3 {
+    font-size: 13px;
+    color: #7aa2ff;
+}
+
+.top-card h1 {
+    margin-top: 10px;
+    color: #00d0ff;
+}
+.category-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.category-card {
+    text-align: center;
+}
+/* CARD */
+.card {
+    background: #111936;
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 15px;
+    border: 1px solid rgba(0,255,200,0.1);
+}
+
+/* INPUT */
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    background: #0d1326;
+    border: 1px solid rgba(0,255,200,0.2);
+    color: white;
+    border-radius: 8px;
+}
+
+/* BUTTON */
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #00ccff, #00ffa3);
+    color: black;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* CATEGORY */
+.category-card {
+    background: #0d1326;
+    border: 1px solid rgba(0,255,200,0.2);
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    background: #00c3ff;
+    color: black;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    margin-top: 10px;
+}
+
+th {
+    color: #7aa2ff;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+}
+
+/* CHART */
+.chart-container {
+    background: #111936;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+
+/* AI OUTPUT */
+#aiOutput {
+    color: #00a6ff;
+    font-weight: 500;
+}
+.top-cards {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 15px;
+
+}
+.ai-box {
+    background: #0d1326;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,255,200,0.2);
+}
+
+.ai-box h3 {
+    color: #00e5ff;
+    margin-bottom: 10px;
+}
+
+.ai-box p {
+    margin: 5px 0;
+    color: #00ffa3;
+    font-size: 14px;
+}
+.ai-box pre {
+    white-space: pre-line;
+    color: #00ffa3;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+   
+<div class="navbar">
+    <div class="nav-left">
+        <h2>FinPilot</h2>
+        <span class="tag">Smart Finance Dashboard</span>
+    </div>
+
+    <div class="nav-right">
+        <span class="user">👋 Welcome</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="sidebar">
+        <button onclick="getExpenses()">View Expenses</button>
+        <button onclick="viewBalance()">View Balance</button>
+        <button onclick="getPrediction()">AI Prediction </button>
+    </div>
+
+    <div class="main">
+        <div class="top-cards">
+    <div class="top-card">
+        <h3>Total Spent</h3>
+        <h1 id="totalSpent">₹0</h1>
+    </div>
+    <div class="top-card">
+        <h3>Saved</h3>
+        <h1 id="savedAmount">₹0</h1>
+    </div>
+    <div class="top-card">
+        <h3>Remaining</h3>
+        <h1 id="remainingAmount">₹0</h1>
+    </div>
+    <div class="top-card">
+        <h3>AI Prediction</h3>
+        <h1 id="prediction">₹0</h1>
+    </div>
+    
+</div>
+
+        <div class="card">
+            <h3>Paste Bank Message </h3>
+            <input id="sms" placeholder="₹500 spent at Swiggy Chennai"><br>
+            <button onclick="processSMS()">Extract</button>
+        </div>
+
+        <div class="card">
+            <h3>Add Expense</h3>
+            <input id="amount" placeholder="Amount"><br>
+            <div class="category-container">
+            <div class="category-card" onclick="selectCategory('Food')">🍔 Food</div>
+            <div class="category-card" onclick="selectCategory('Travel')">🚗 Travel</div>
+            <div class="category-card" onclick="selectCategory('Shopping')">🛍️ Shopping</div>
+            <div class="category-card" onclick="selectCategory('Bills')">💡 Bills</div>
+            <div class="category-card" onclick="selectCategory('Entertainment')">🎬 Fun</div>
+</div>
+
+<input type="hidden" id="category">
+            <input id="location" placeholder="Auto detecting..." readonly><br>
+            <button onclick="addExpense()">Add Expense</button>
+        </div>
+
+        <div class="card">
+            <h3>Expenses Table</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+       <div class="chart-container">
+    <canvas id="chart"></canvas>
+</div>
+
+        <div class="card">
+            <h3>AI Insights </h3>
+            <div id="aiOutput"></div>
+        </div>
+
+        <div class="card">
+            <h3> Set Saving Goal</h3>
+            <input id="goal_name" placeholder="Goal Name (e.g. Trip)" />
+            <input id="target_amount" placeholder="Target Amount" />
+            <input id="saved_amount" placeholder="Already Saved" />
+            <input id="deadline" type="date" />
+            <button onclick="createGoal()">Create Goal</button>
+        </div>
+        <canvas id="barChart"></canvas>
+        <div class="card">
+            <h3> Goal Progress</h3>
+            <button onclick="loadGoal()">View Goal</button>
+            <div id="goalOutput"></div>
+        </div>
+
+        <div class="card">
+            <h3> Add Savings</h3>
+            <input id="add_saving" placeholder="Enter amount" />
+            <button onclick="addSaving()">Add to Goal</button>
+        </div>
+
+       <div class="card">
+    <h3>🍽️ Food Cost Calculator</h3>
+    <input id="food" placeholder="Food (biryani, pizza, burger)" />
+    <input id="people" placeholder="People" />
+    <button onclick="testFood()">Calculate</button>
+
+    <!-- ✅ Output here -->
+    <div id="foodOutput" class="food-output"></div>
+</div>
+
+        <div class="card">
+            <button onclick="compareGoals()">Compare Goals </button>
+            <div id="compareOutput"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    let token = localStorage.getItem("token");
+
+    if (!token) {
+        console.log("Please login first ");
+        window.location.href = "http://127.0.0.1:5500/index.html";
+    }
+
+    let myChart = null;
+
+    function getLocationAuto() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async position => {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+                let res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                let data = await res.json();
+                document.getElementById("location").value = data.display_name;
+            });
+        }
+    }
+    getLocationAuto();
+function loadChart() {
+    fetch("http://127.0.0.1:8000/chart-data/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token })
+    })
+    .then(res => res.json())
+    .then(data => {
+        drawChart(data.labels, data.values);
+    });
+}
+    function addExpense() {
+        let amount = document.getElementById("amount").value;
+        let category = document.getElementById("category").value;
+        let location = document.getElementById("location").value;
+        fetch("http://127.0.0.1:8000/add-expense/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token, amount, category, location })
+        })
+        .then(res => res.json())
+        .then(() => { console.log("Added!"); getExpenses(); });
+    }
+
+  function getExpenses() {
+    fetch("http://127.0.0.1:8000/my-expenses/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ token })
+    })
+    .then(res => res.json())
+    .then(data => {
+        let table = document.getElementById("tableBody");
+        table.innerHTML = "";
+
+        data.forEach(exp => {
+            table.innerHTML += `
+                <tr>
+                    <td>${exp.amount}</td>
+                    <td><span class="badge">${getCategoryIcon(exp.category)} ${exp.category}</span></td>
+                    <td>${exp.location || "N/A"}</td>
+                    <td><button onclick="deleteExpense('${exp._id}')">Delete</button></td>
+                </tr>`;
+        });
+
+        // 🔥 CALL CHART HERE
+        loadChart();
+    });
+}
+
+function drawChart(labels, values) {
+    let ctx = document.getElementById("chart").getContext("2d");
+
+    if (myChart) myChart.destroy();
+
+    myChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+function viewBalance() {
+    fetch("http://127.0.0.1:8000/financial-advice/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ token })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        // ✅ UPDATE TOP CARDS
+        document.getElementById("totalSpent").innerText = "₹" + data.total_spent;
+        document.getElementById("savedAmount").innerText = "₹" + data.saved;
+        document.getElementById("remainingAmount").innerText = "₹" + data.remaining;
+
+        
+    });
+}
+    function deleteExpense(id) {
+        fetch("http://127.0.0.1:8000/delete-expense/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token, expense_id: id })
+        })
+        .then(res => res.json())
+        .then(() => { console.log("Deleted "); getExpenses(); });
+    }
+
+function getPrediction() {
+    fetch("http://127.0.0.1:8000/ai-prediction/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ token })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("prediction").innerText = "₹" + data.predicted_spending;
+
+        // 🔥 REAL AI CALL
+        fetch("http://127.0.0.1:8000/ai-insights/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                spending: data.predicted_spending
+            })
+        })
+        .then(res => res.json())
+       .then(ai => {
+    console.log("AI:", ai); // debug
+
+    document.getElementById("aiOutput").innerHTML = `
+        <div class="ai-box">
+            <pre>${ai.insights}</pre>
+        </div>
+    `;
+});
+
+    });
+}
+
+
+    function processSMS() {
+        let text = document.getElementById("sms").value;
+        let amountMatch = text.match(/₹(\d+)/);
+        let amount = amountMatch ? amountMatch[1] : "";
+        let category = "other";
+        if (text.toLowerCase().includes("swiggy")) category = "food";
+        else if (text.toLowerCase().includes("uber")) category = "travel";
+        else if (text.toLowerCase().includes("amazon")) category = "shopping";
+        let words = text.split(" ");
+        let location = words[words.length - 1];
+        if (amount) document.getElementById("amount").value = amount;
+        document.getElementById("category").value = category;
+        document.getElementById("location").value = location;
+    }
+
+    function loadGoal() {
+        fetch("http://127.0.0.1:8000/goal-status/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.message) {
+                document.getElementById("goalOutput").innerHTML = `<p>${data.message}</p>`;
+                return;
+            }
+            let output = "";
+            data.forEach(goal => {
+                output += `
+                <div style="margin-bottom:20px;">
+                    <h4>${goal.goal_name}</h4>
+                    <div style="background:#334155;height:20px;border-radius:10px;">
+                        <div style="width:${goal.progress}%;background:#38bdf8;height:100%;border-radius:10px;"></div>
+                    </div>
+                    <p>Saved: ₹${goal.saved} / ₹${goal.target}</p>
+                    <p>Remaining: ₹${goal.remaining}</p>
+                    <p>Days Left: ${goal.days_left}</p>
+                    <p>Daily Saving: ₹${goal.daily}</p>
+                    <button onclick="deleteGoal('${goal._id}')">❌ Delete</button>
+                    <br><br>
+                    <input id="edit_${goal._id}" placeholder="Update saved amount">
+                    <button onclick="updateGoal('${goal._id}')">✏️ Update</button>
+                </div>`;
+            });
+            document.getElementById("goalOutput").innerHTML = output;
+        });
+    }
+
+    function updateGoal(id) {
+        let value = document.getElementById(`edit_${id}`).value;
+        fetch("http://127.0.0.1:8000/update-goal/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token, goal_id: id, saved_amount: value })
+        })
+        .then(res => res.json())
+        .then(() => { console.log("Updated ✅"); loadGoal(); });
+    }
+
+    function deleteGoal(id) {
+        fetch("http://127.0.0.1:8000/delete-goal/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token, goal_id: id })
+        })
+        .then(res => res.json())
+        .then(() => { console.log("Deleted ✅"); loadGoal(); });
+    }
+
+    function addSaving() {
+        let amount = document.getElementById("add_saving").value;
+        fetch("http://127.0.0.1:8000/add-savings/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token, amount })
+        })
+        .then(res => res.json())
+        .then(() => { console.log("Savings added ✅"); loadGoal(); });
+    }
+
+    function createGoal() {
+        fetch("http://127.0.0.1:8000/create-goal/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                token,
+                goal_name:     document.getElementById("goal_name").value,
+                target_amount: document.getElementById("target_amount").value,
+                saved_amount:  document.getElementById("saved_amount").value,
+                deadline:      document.getElementById("deadline").value
+            })
+        })
+        .then(res => res.json())
+        .then(() => console.log("Goal created ✅"));
+    }
+
+    function compareGoals() {
+        fetch("http://127.0.0.1:8000/compare-goals/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data || data.message) {
+                document.getElementById("compareOutput").innerHTML = "<p>No goals to compare.</p>";
+                return;
+            }
+            let html = "<table><thead><tr><th>Goal</th><th>Target</th><th>Saved</th><th>Progress</th></tr></thead><tbody>";
+            data.forEach(goal => {
+                html += `<tr>
+                    <td>${goal.goal_name}</td>
+                    <td>₹${goal.target}</td>
+                    <td>₹${goal.saved}</td>
+                    <td>${goal.progress}%</td>
+                </tr>`;
+            });
+            html += "</tbody></table>";
+            document.getElementById("compareOutput").innerHTML = html;
+        });
+    }
+
+    function testFood() {
+    fetch("http://127.0.0.1:8000/food-cost/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            token,
+            food: document.getElementById("food").value,
+            people: document.getElementById("people").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        let output = document.getElementById("foodOutput");
+
+        if (data.type === "simple") {
+            output.innerHTML = `
+                <div class="result-card">
+                    <h4>🍴 ${data.food.toUpperCase()}</h4>
+                    <p>🏠 Home Cost: ₹${data.home_cost}</p>
+                    <p>🏨 Hotel Cost: ₹${data.hotel_cost}</p>
+                    <p class="suggest">${data.suggestion}</p>
+                </div>
+            `;
+        } else {
+            output.innerHTML = `
+                <div class="error-card">
+                    ${data.message}
+                </div>
+            `;
+        }
+    });
+}
+    function logout() {
+    localStorage.removeItem("token");
+    console.log("Logged out ✅");
+    window.location.href = "index.html";
+}
+
+function selectCategory(cat) {
+    document.getElementById("category").value = cat;
+
+    document.querySelectorAll('.category-card').forEach(card => {
+        card.classList.remove('active');
+    });
+
+    event.target.classList.add('active');
+}
+function getCategoryIcon(cat) {
+    if (cat === "Food") return "🍔";
+    if (cat === "Travel") return "🚗";
+    if (cat === "Shopping") return "🛍️";
+    if (cat === "Bills") return "💡";
+    if (cat === "Entertainment") return "🎬";
+    return "📦";
+}
+function drawBarChart(labels, values) {
+    let ctx = document.getElementById("barChart").getContext("2d");
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Category Spending",
+                data: values
+            }]
+        }
+    });
+}
+
+
+</script>
+
+</body>
+</html>
